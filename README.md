@@ -16,6 +16,8 @@ cargo test --locked -p toma-core
 
 The check script verifies the core dependency policy, formatting, Clippy warnings, workspace tests and executable build. The local pre-commit hook runs it on the working tree, including unstaged edits. To enable it in another Windows checkout run `git config --local core.hooksPath .githooks`.
 
-GitHub Actions runs the same checks on Windows for pushes to main and pull requests.
+GitHub Actions runs the workspace checks on Windows for pushes to main and pull requests.
+
+Use Conventional Commits such as `feat(timer): add pause and resume`. The local commit-msg hook checks the subject and allows Git merge, revert and autosquash subjects.
 
 See [architecture](ARCHITECTURE.md) and [performance checks](docs/performance.md).

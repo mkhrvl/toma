@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+subject=$(head -n 1 "$1")
+case "$subject" in
+    "Merge "*|"Revert \""*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+if ! printf '%s\n' "$subject" | grep -Eq '^[a-z][a-z0-9-]*(\([^()[:cntrl:]]+\))?!?: [^[:space:]]'; then
+    echo "Use a Conventional Commit, e.g. feat(timer): add pause and resume" >&2
+    exit 1
+fi
