@@ -1,0 +1,11 @@
+[package]
+name = "toma"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+toma-core = { path = "../toma-core" }
+
+[lints]
+workspace = true

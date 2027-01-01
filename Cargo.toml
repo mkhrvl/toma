@@ -1,0 +1,16 @@
+[workspace]
+resolver = "3"
+members = ["crates/toma", "crates/toma-core"]
+default-members = ["crates/toma"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
