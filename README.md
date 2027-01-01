@@ -1,10 +1,37 @@
 # Toma
 
-Windows focus timer written in Rust. Run the console demo to print a sample four-round schedule.
+Windows focus timer written in Rust. The prototype includes a native break notification and a console demo of the break schedule.
+
+## Preview the break notification
+
+On Windows, run this from the repository root.
+
+```powershell
+cargo run --locked -- --preview-notification
+```
+
+The preview shows the last minute of focus in a pill at the top center of the active display's work area. Keep typing in the foreground app while it counts down. The pill ignores clicks and closes automatically at the end of the minute. Run the command again to repeat it.
+
+The notification defaults to Catppuccin Mocha with a mauve countdown. Enable the Windows accent option to derive the background, rim, label and countdown from your system color. This palette uses a darker, less transparent glass surface to keep the text readable over bright windows. The pill fits the measured text at the selected size.
+
+Command-line options override environment settings for one run.
+
+| Setting | Default | Options |
+| --- | --- | --- |
+| `TOMA_GLASS` | `true` | `--glass` or `--no-glass` |
+| `TOMA_SYSTEM_ACCENT` | `false` | `--system-accent` or `--no-system-accent` |
+| `TOMA_FONT_SIZE` | `12` | `--font-size` followed by a whole number from 8 to 32 |
+
+```powershell
+cargo run --locked -- --preview-notification --system-accent
+cargo run --locked -- --preview-notification --font-size 14 --no-glass
+```
 
 ## Local development
 
-Use native Windows PowerShell and rustup. The workspace pins Rust, Clippy and rustfmt. From the repository root run
+Use native Windows PowerShell and rustup. For MSVC, install the Visual Studio C++ build tools and Windows SDK. For GNU Rust, put a complete MinGW toolchain on PATH, including a compatible linker and `dlltool.exe`. Rune needs it to generate Windows import libraries.
+
+The first build downloads the pinned Rune revision from GitHub. From the repository root run
 
 ```powershell
 .\scripts\check.ps1
