@@ -8,8 +8,8 @@ publish.workspace = true
 toma-core = { path = "../toma-core" }
 
 [target.'cfg(windows)'.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "1f4754c25ba25e19569f7c0a393c40ce1882b342", default-features = false, features = ["cpu-boot", "embedded-sans"] }
-windows-sys = { version = "0.61", features = ["Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "1f4754c25ba25e19569f7c0a393c40ce1882b342", default-features = false, features = ["cpu-boot", "dx12-backend", "embedded-sans", "layer-effects"] }
+windows-sys = { version = "0.61", features = ["Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse"] }
 
 [target.'cfg(windows)'.dev-dependencies]
 rune-host = { git = "https://github.com/anomalyco/rune", rev = "1f4754c25ba25e19569f7c0a393c40ce1882b342", default-features = false }

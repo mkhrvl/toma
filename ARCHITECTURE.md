@@ -13,6 +13,10 @@ Pass monotonic time into core transitions so tests can advance a whole day witho
 
 The standalone notification preview uses a windowless Rune app and a CPU-rendered, input-transparent overlay. It selects the foreground window's monitor at launch and falls back to the primary display. Rune positions the pill within the work area. The preview owns its one-minute deadline until session timing is connected.
 
-Use a dimmed full-screen overlay for breaks. Switch its content for the last five seconds, including those seconds in the break. Restore the desktop when focus begins. Preserve a deliberate skip action.
+In the break previews, one Rune overlay owns the monotonic preview clock. It draws the click-through pill on a full-screen surface on the foreground monitor. At break time it enables input and drives dimmers on the other monitors. Each dimmer forwards pointer holds to the active overlay. The clock stays local to the app until session timing is connected. The last five seconds belong to the break. On expiry or deliberate skip, release input and restore the previous workspace before animating the return pill. Refresh pill placement when display geometry changes. End the preview when a monitor is added or removed.
+
+The break previews use Rune's DX12 renderer for the full-screen surfaces. Keep `layer-effects` enabled so Rune composites the pill and skip control with their children rotated together. During motion a zero-duration poll wake requests the next display refresh. Settled views sleep until the next visible change.
+
+Expansion and contraction each last 560 ms. Expansion plays the contraction spring in reverse, including the pill bounce and caption fade. Rune prepares hidden secondary surfaces at startup. The expansion clock starts after requesting dimmer visibility and keyboard focus. Those requests are asynchronous. The break deadline and numeral glides use the original preview clock. Motion is sampled from elapsed time so a delayed frame doesn't extend a phase. The 700 ms return pill pause and 200 ms exit are cosmetic.
 
 Keep the initial design minimal with charcoal surfaces, configurable accents and restrained motion.

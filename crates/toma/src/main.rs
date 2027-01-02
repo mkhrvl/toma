@@ -11,23 +11,26 @@ fn main() -> ExitCode {
         sample_schedule();
         return ExitCode::SUCCESS;
     };
-    if command != "--preview-notification" {
-        return usage();
-    }
+    let kind = match command.to_str() {
+        Some("--preview-notification") => None,
+        Some("--preview-break") => Some(toma_core::Break::Short),
+        Some("--preview-long-break") => Some(toma_core::Break::Long),
+        _ => return usage(),
+    };
     let Some(appearance) = Appearance::parse(args, |key| std::env::var_os(key)) else {
         return usage();
     };
-    preview_notification(appearance)
+    preview_notification(appearance, kind)
 }
 
 fn usage() -> ExitCode {
     eprintln!(
-        "Usage: toma [--preview-notification [--glass | --no-glass] [--system-accent | --no-system-accent] [--font-size 8..32]]"
+        "Usage: toma [--preview-notification | --preview-break | --preview-long-break] [--glass | --no-glass] [--system-accent | --no-system-accent] [--font-size 8..32]"
     );
     ExitCode::FAILURE
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 struct Appearance {
     glass: bool,
     system_accent: bool,
@@ -75,8 +78,8 @@ impl Appearance {
 }
 
 #[cfg(windows)]
-fn preview_notification(appearance: Appearance) -> ExitCode {
-    match notification::run(appearance) {
+fn preview_notification(appearance: Appearance, kind: Option<toma_core::Break>) -> ExitCode {
+    match notification::run(appearance, kind) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("Toma notification preview: {error}");
@@ -86,7 +89,7 @@ fn preview_notification(appearance: Appearance) -> ExitCode {
 }
 
 #[cfg(not(windows))]
-fn preview_notification(_appearance: Appearance) -> ExitCode {
+fn preview_notification(_appearance: Appearance, _kind: Option<toma_core::Break>) -> ExitCode {
     eprintln!("The Toma notification preview requires Windows.");
     ExitCode::FAILURE
 }
