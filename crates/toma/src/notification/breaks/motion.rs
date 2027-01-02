@@ -118,6 +118,28 @@ fn glide(old: String, new: String, t: f32, font: TextStyle, color: Color) -> El 
         .transform_matrix([1., 0., 0., 1., 0., y])
 }
 
+// A one-second decrement changes a contiguous suffix, including every
+// borrowed place. At 10 -> 9 the entire suffix recenters while invisible.
+fn changing_digits<'a>(old: &'a str, new: &'a str) -> (&'a str, &'a str, &'a str) {
+    let fixed = old
+        .bytes()
+        .zip(new.bytes())
+        .take_while(|(a, b)| a == b)
+        .count();
+    (&new[..fixed], &old[fixed..], &new[fixed..])
+}
+
+fn timer(n: u64, progress: f32, font: TextStyle, color: Color) -> El {
+    let previous = (n + 1).to_string();
+    let current = n.to_string();
+    let (fixed, old, new) = changing_digits(&previous, &current);
+    let mut digits = row().motion(Spring::NONE).gap(0.);
+    if !fixed.is_empty() {
+        digits = digits.child(text(fixed.to_owned()).font(font).color(color));
+    }
+    digits.child(glide(old.into(), new.into(), progress, font, color))
+}
+
 fn break_tick(left: Duration, elapsed: Duration) -> (u64, Duration) {
     let (n, tick) = countdown(left).unwrap();
     // The initial number has no previous tick to glide from.
@@ -216,13 +238,7 @@ pub(super) fn view(s: &Preview, cx: &mut Cx<Preview>) -> El {
             };
             caption
                 .child(text(LABEL).font(font).color(p.label))
-                .child(glide(
-                    format!("{}s", n + 1),
-                    format!("{n}s"),
-                    progress,
-                    font,
-                    p.countdown,
-                ))
+                .child(timer(n, progress, font, p.countdown))
         } else {
             caption.child(text("Back to focus").font(font).color(p.label))
         };
@@ -261,9 +277,8 @@ pub(super) fn view(s: &Preview, cx: &mut Cx<Preview>) -> El {
             font(20.),
             p.label,
         ))
-        .child(glide(
-            (n + 1).to_string(),
-            n.to_string(),
+        .child(timer(
+            n,
             age.div_duration_f32(TIMER_GLIDE),
             font(size),
             p.countdown,
@@ -312,6 +327,14 @@ pub(super) fn view(s: &Preview, cx: &mut Cx<Preview>) -> El {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_changed_places_glide() {
+        assert_eq!(changing_digits("20", "19"), ("", "20", "19"));
+        assert_eq!(changing_digits("19", "18"), ("1", "9", "8"));
+        assert_eq!(changing_digits("10", "9"), ("", "10", "9"));
+        assert_eq!(changing_digits("120", "119"), ("1", "20", "19"));
+    }
 
     #[test]
     fn delayed_expansion_does_not_restart_the_first_glide() {
