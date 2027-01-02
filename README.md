@@ -1,6 +1,21 @@
 # Toma
 
-Windows focus timer written in Rust. The prototype includes a native break notification and a console demo of the break schedule.
+Windows focus timer written in Rust. The prototype includes native notification and break previews and a console demo of the break schedule.
+
+## Preview a full-screen break
+
+On Windows, run either command from the repository root.
+
+```powershell
+cargo run --locked -- --preview-break
+cargo run --locked -- --preview-long-break
+```
+
+The top-center pill counts down five seconds on the foreground display. It expands into a 12-second short break or a 30-second long break. Other displays dim. The last five seconds show **Back to focus**, then the overlay shrinks into the pill and disappears. These accelerated previews exit after one cycle.
+
+Hold **Esc** or hold the left mouse button anywhere on any break overlay for one second to end the break early. Windows can deny keyboard focus, in which case click the overlay first. The overlay intercepts ordinary clicks during breaks. Windows system shortcuts remain available. Connecting or disconnecting a monitor ends the preview.
+
+Both commands accept the appearance options below.
 
 ## Preview the break notification
 

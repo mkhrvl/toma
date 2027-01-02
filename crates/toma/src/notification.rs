@@ -8,6 +8,8 @@ use rune::{
     RunOptions, ScreenEdge, TextStyle, Tx, WindowSpec, el, row, text,
 };
 
+mod breaks;
+
 const PREVIEW_DURATION: Duration = Duration::from_secs(60);
 const FADE: Duration = Duration::from_millis(240);
 const FRAME: Duration = Duration::from_millis(16);
@@ -51,12 +53,15 @@ struct Notification {
     unavailable: Rc<Cell<bool>>,
 }
 
-pub fn run(appearance: crate::Appearance) -> Result<(), String> {
+pub fn run(appearance: crate::Appearance, kind: Option<toma_core::Break>) -> Result<(), String> {
     if let Some(root) = std::env::var_os("WINDIR") {
         let face = std::path::PathBuf::from(root).join("Fonts/segoeui.ttf");
         if let Ok(bytes) = std::fs::read(face) {
             rune::text::add_font(bytes);
         }
+    }
+    if let Some(kind) = kind {
+        return breaks::run(appearance, kind);
     }
     let unavailable = Rc::new(Cell::new(false));
     let status = unavailable.clone();
@@ -169,6 +174,12 @@ struct Palette {
 }
 
 impl Palette {
+    fn skip_fill(&self) -> Color {
+        // Keep the accent hue without letting desktop brightness change the fill.
+        let [_, a, b, _] = self.countdown.to_oklab();
+        Color::from_oklab_mapped([0.47, a, b, 1.0])
+    }
+
     fn mocha() -> Self {
         Self {
             base: Color::srgb(0x1e1e2e),
@@ -237,6 +248,18 @@ mod placement_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn skip_label_stays_readable_over_progress() {
+        let accents = [
+            0x000000, 0xffffff, 0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 0x00ffff, 0xff00ff,
+        ];
+        for palette in std::iter::once(Palette::mocha())
+            .chain(accents.map(|rgb| Palette::from_accent(Color::srgb(rgb))))
+        {
+            assert!(palette.label.contrast(palette.skip_fill()) >= 4.5);
+        }
+    }
 
     #[test]
     fn accent_text_contrasts_with_solid_and_glass_surfaces() {
