@@ -27,7 +27,7 @@ fn layout(px: f32) -> Layout {
         .family(Family::Named("Segoe UI"))
         .features("'tnum' 1");
     let (label, height) = rune::text::measure(LABEL, &[], font, None);
-    let (timer, _) = rune::text::measure("60s", &[], font, None);
+    let (timer, _) = rune::text::measure("60", &[], font, None);
     let gap = (px * 0.4).round();
     let width = label + gap + timer + 2.4 * px;
     let offset =
@@ -216,7 +216,7 @@ impl Palette {
 
 fn view(state: &Notification, cx: &mut Cx<Notification>) -> El {
     let layout = &state.layout;
-    let time = format!("{}s", state.seconds);
+    let time = state.seconds.to_string();
     let pill = row()
         .motion(rune::Spring::NONE)
         .opacity(state.opacity)
